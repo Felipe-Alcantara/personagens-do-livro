@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e9e6df" />
+    <meta name="description" content="As fichas das personagens do livro, com os cards originais da autora." />
+    <title>Personagens do livro</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23e3263b' d='M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <a class="pular" href="#personagens">Pular para as personagens</a>
+    <canvas class="cenario" aria-hidden="true"></canvas>
+
+    <header class="capa">
+      <div class="capa-folha">
+        <p class="capa-sobre">fichas das personagens do livro</p>
+        <h1 class="capa-titulo">Personagens</h1>
+        <p class="capa-texto">Toque numa foto para conhecer a personagem.</p>
+      </div>
+      <ul class="elenco" aria-label="Elenco"></ul>
+      <p class="capa-rolar" aria-hidden="true">role para conhecer <span>↓</span></p>
+    </header>
+
+    <nav class="abas" aria-label="Personagens"><ul></ul></nav>
+
+    <main id="personagens" tabindex="-1"></main>
+
+    <footer class="rodape">
+      <!-- ✎ CRÉDITO: troque o texto abaixo pelo crédito que a autora quiser. -->
+      <p class="credito">Personagens e arte: autora do livro</p>
+      <p class="rodape-nota">Mais fichas chegam em breve.</p>
+    </footer>
+
+    <dialog class="visor" aria-labelledby="visor-titulo">
+      <div class="visor-topo">
+        <p class="visor-titulo" id="visor-titulo" aria-live="polite"></p>
+        <button class="visor-fechar" type="button" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+        </button>
+      </div>
+      <ul class="visor-trilho"></ul>
+      <div class="visor-base">
+        <button class="visor-seta" type="button" data-passo="-1" aria-label="Card anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+        </button>
+        <p class="visor-conta" aria-hidden="true"></p>
+        <button class="visor-seta" type="button" data-passo="1" aria-label="Próximo card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+        </button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
