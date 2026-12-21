@@ -1,8 +1,9 @@
 // Fundo animado da página: um canvas 2D atrás de tudo que pinta a cor do tema
-// (com uma "mancha de tinta" que se espalha na troca) e os elementos do
+// (na troca, a cor nova entra com a forma própria de cada tema) e os elementos do
 // ambiente de cada personagem: morcegos voando, flores caindo, estrelas
 // piscando, corações subindo, sangue escorrendo...
 import { ELEMENTOS, MOVIMENTO, svgAvulso } from './elementos.js';
+import { recorte } from './recortes.js';
 
 const TETO_DPR = 2; // acima disso o celular gasta bateria sem ganho visível
 const DURACAO_TROCA = 900;
@@ -14,6 +15,52 @@ function luminancia(hex) {
   const n = parseInt(hex.slice(1), 16);
   return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 }
+
+// Forma com que a cor nova toma a tela. p vai de 0 a 1; em 1, a tela está coberta.
+const irregular = Array.from({ length: 24 }, () => Math.random());
+const FORMAS = {
+  mancha(ctx, p, { x, y, R }) {
+    ctx.arc(x, y, p * R, 0, Math.PI * 2);
+  },
+  // papel rasgado que sobe ou desce com a rolagem
+  rasgo(ctx, p, { y, W, H }) {
+    const n = irregular.length - 1;
+    const borda = p * (H + 160);
+    const de = y > H / 2 ? H : 0;
+    const lado = de ? -1 : 1;
+    ctx.moveTo(0, de);
+    irregular.forEach((v, i) => ctx.lineTo((i / n) * W, de + lado * Math.max(0, borda - v * 60 - (i % 2) * 36)));
+    ctx.lineTo(W, de);
+  },
+  // portal: a abertura gira enquanto cresce
+  portal(ctx, p, { x, y, R }) {
+    ctx.ellipse(x, y, p * R * 1.5, p * R * (0.35 + 1.15 * p), p * 1.6, 0, Math.PI * 2);
+  },
+  // sol: raios girando
+  sol(ctx, p, { x, y, R }) {
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2 + p * 0.9;
+      const r = p * R * (i % 2 ? 1.06 : 1.4);
+      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+  },
+  coracao(ctx, p, { x, y, R }) {
+    const s = p * R * 3.4;
+    ctx.moveTo(x, y + s * 0.62);
+    ctx.bezierCurveTo(x - s * 0.95, y + s * 0.05, x - s * 0.62, y - s * 0.72, x, y - s * 0.32);
+    ctx.bezierCurveTo(x + s * 0.62, y - s * 0.72, x + s * 0.95, y + s * 0.05, x, y + s * 0.62);
+  },
+  // sangue: cada fio desce no seu tempo
+  sangue(ctx, p, { W, H }) {
+    const l = W / irregular.length;
+    irregular.forEach((v, i) => {
+      const fim = Math.min(1, Math.max(0, p * 1.55 - v * 0.55)) * (H + l * 2);
+      ctx.rect(i * l - 0.5, 0, l + 1, Math.max(0, fim - l / 2));
+      ctx.moveTo((i + 1) * l, Math.max(0, fim - l / 2));
+      ctx.arc((i + 0.5) * l, Math.max(0, fim - l / 2), l / 2 + 0.5, 0, Math.PI);
+    });
+  },
+};
 
 export function criarCenario(canvas, { reduzido }) {
   const ctx = canvas.getContext('2d');
@@ -40,19 +87,20 @@ export function criarCenario(canvas, { reduzido }) {
     const chave = `${nome}|${cor}`;
     if (sprites.has(chave)) return sprites.get(chave);
     const reg = { img: null, proporcao: 1 };
-    const [, , w, h] = ELEMENTOS[nome].caixa.split(' ').map(Number);
-    reg.proporcao = h / w;
+    const foto = recorte(nome);
     const img = new Image();
     img.onload = () => {
       // rasteriza uma vez: desenhar bitmap é bem mais leve que SVG a cada quadro
       const c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      c.getContext('2d').drawImage(img, 0, 0);
+      const k = Math.min(1, 128 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      reg.proporcao = c.height / c.width;
       reg.img = c;
       if (reduzido) desenhar(performance.now());
     };
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgAvulso(nome, cor))}`;
+    img.src = foto ? foto.pequena : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgAvulso(nome, cor))}`;
     sprites.set(chave, reg);
     return reg;
   }
@@ -64,7 +112,7 @@ export function criarCenario(canvas, { reduzido }) {
     it.y = aleatorio(0, H);
     it.rot = 0;
     if (mov === 'voar') {
-      it.tam = aleatorio(30, 58) * (nome === 'borboleta' ? 0.75 : 1);
+      it.tam = aleatorio(30, 58) * (nome.endsWith('borboleta') ? 0.75 : 1);
       it.y = aleatorio(H * 0.06, H * 0.72);
       it.vx = aleatorio(38, 85) * (Math.random() < 0.5 ? -1 : 1);
       it.amp = aleatorio(10, 26);
@@ -92,7 +140,7 @@ export function criarCenario(canvas, { reduzido }) {
   }
 
   function camada(tema) {
-    const nomes = (tema.ambiente || []).filter((n) => ELEMENTOS[n]);
+    const nomes = (tema.ambiente || []).filter((n) => ELEMENTOS[n] || recorte(n));
     // elementos em "currentColor" ganham um tom claro no fundo escuro e vice-versa
     const cor = luminancia(tema.fundo) < 0.45 ? 'rgba(255,255,255,.34)' : 'rgba(0,0,0,.2)';
     const total = nomes.length ? (W < 700 ? 14 : 24) : 0;
@@ -127,7 +175,7 @@ export function criarCenario(canvas, { reduzido }) {
     if (it.mov === 'voar') {
       y += Math.sin(t * it.freq + it.fase) * it.amp;
       const batida = 0.45 + 0.55 * Math.abs(Math.sin(t * it.bater + it.fase));
-      if (it.nome === 'borboleta') sx = batida;
+      if (it.nome.endsWith('borboleta')) sx = batida;
       else sy = batida;
       if (it.vx < 0) sx *= -1;
     } else if (it.mov === 'piscar') {
@@ -170,10 +218,14 @@ export function criarCenario(canvas, { reduzido }) {
     ctx.fillRect(0, 0, W, H);
     if (troca) {
       const p = Math.min(1, Math.max(0, (agora - troca.inicio) / DURACAO_TROCA));
-      ctx.beginPath();
-      ctx.arc(troca.x, troca.y, suave(p) * Math.hypot(W, H), 0, Math.PI * 2);
-      ctx.fillStyle = troca.cor;
-      ctx.fill();
+      const caixa = { x: troca.x, y: troca.y, W, H, R: Math.hypot(W, H) };
+      // a cor da faixa vai um passo à frente da cor do fundo
+      for (const [cor, q] of [[troca.realce, Math.min(1, p * 1.15)], [troca.cor, Math.max(0, (p - 0.12) / 0.88)]]) {
+        ctx.beginPath();
+        troca.forma(ctx, suave(q), caixa);
+        ctx.fillStyle = cor;
+        ctx.fill();
+      }
       if (p >= 1) {
         corFundo = troca.cor;
         troca = null;
@@ -239,7 +291,7 @@ export function criarCenario(canvas, { reduzido }) {
   return {
     mudarTema(tema, origem) {
       if (reduzido || !camadas.length) {
-        // primeira pintura (ou menos movimento): sem a mancha de tinta
+        // primeira pintura (ou menos movimento): sem a forma da troca
         corFundo = tema.fundo;
         camadas = [camada(tema)];
         if (!reduzido) return iniciar();
@@ -247,7 +299,7 @@ export function criarCenario(canvas, { reduzido }) {
         return;
       }
       if (troca) corFundo = troca.cor;
-      troca = { cor: tema.fundo, x: origem?.x ?? W / 2, y: origem?.y ?? H / 2, inicio: performance.now() };
+      troca = { cor: tema.fundo, realce: tema.cor, forma: FORMAS[tema.troca] || FORMAS.mancha, x: origem?.x ?? W / 2, y: origem?.y ?? H / 2, inicio: performance.now() };
       for (const c of camadas) c.alvo = 0;
       camadas = camadas.slice(-2).concat(camada(tema));
       iniciar();
