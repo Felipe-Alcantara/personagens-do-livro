@@ -195,7 +195,12 @@ function ficha(p, i, total) {
     papelGostos.append(lista);
   }
 
-  for (const extra of p.extras || []) papelGostos.append(polaroid(p, t, extra.imagem, extra.alt, extra.legenda, 'polaroid-extra'));
+  // outras imagens da personagem: uma ao lado dos gostos, várias em galeria
+  if (p.extras?.length) {
+    const galeria = el('div', { class: `galeria${p.extras.length === 1 ? ' galeria-uma' : ''}` });
+    for (const extra of p.extras) galeria.append(polaroid(p, t, extra.imagem, extra.alt, extra.legenda, 'polaroid-extra'));
+    papelGostos.append(galeria);
+  }
 
   // adesivos: com posição própria (em % da faixa) ou nos seis lugares de sempre
   (t.elementos || []).slice(0, 8).forEach((e, k) => {
@@ -361,7 +366,7 @@ function animar() {
       const gostos = q('.gostos-titulo, .gostos li');
       if (gostos.length) gsap.from(gostos, { x: -22, opacity: 0, stagger: 0.05, duration: 0.4, ease: 'power3.out', scrollTrigger: { trigger: gostos[0], start: 'top 92%', once: true } });
       const extras = q('.polaroid-extra');
-      if (extras.length) gsap.from(extras, { y: 50, rotate: -10, opacity: 0, duration: 0.7, ease: 'back.out(1.6)', scrollTrigger: { trigger: extras[0], start: 'top 95%', once: true } });
+      if (extras.length) gsap.from(extras, { y: 50, rotate: -10, opacity: 0, stagger: 0.12, duration: 0.7, ease: 'back.out(1.6)', scrollTrigger: { trigger: extras[0], start: 'top 95%', once: true } });
 
       // profundidade na rolagem: fundo, figura e frente em velocidades diferentes
       const rolagem = { trigger: art, start: 'top bottom', end: 'bottom top', scrub: true };

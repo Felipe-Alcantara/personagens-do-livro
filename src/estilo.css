@@ -413,9 +413,19 @@ img { max-width: 100%; }
   width: min(78vw, 400px);
 }
 .polaroid-extra {
-  width: min(62vw, 260px);
-  margin: calc(var(--linha) * 1.5) auto 0;
+  flex: 0 1 230px;
+  width: auto;
+  min-width: 128px;
 }
+.galeria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem 1rem;
+  margin-top: calc(var(--linha) * 1.5);
+}
+.galeria:not(.galeria-uma) .polaroid-extra { flex-basis: calc(50% - 0.5rem); max-width: 260px; }
 
 .polaroid {
   position: relative;
@@ -434,7 +444,9 @@ img { max-width: 100%; }
   transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.4s;
   touch-action: manipulation;
 }
-.polaroid-extra .polaroid { transform: rotate(-3deg); }
+:where(.polaroid-card) .polaroid { transform: rotate(4deg); }
+:where(.polaroid-extra) .polaroid { transform: rotate(-3deg); }
+:where(.polaroid-extra:nth-child(even)) .polaroid { transform: rotate(3deg); }
 .polaroid:hover,
 .polaroid:focus-visible {
   transform: rotate(0deg) translateY(-6px) scale(1.025);
@@ -533,7 +545,7 @@ img { max-width: 100%; }
 .polaroid-card,
 .polaroid-extra { line-height: 1.3; }
 .polaroid-card { width: 100%; }
-.polaroid-card .polaroid { padding: 7px 7px 0; transform: rotate(4deg); }
+:where(.polaroid-card) .polaroid { padding: 7px 7px 0; }
 .polaroid-card .polaroid-legenda::after { content: ' ⤢'; }
 .polaroid-card .prendedor-fita { width: 62px; height: 22px; top: -11px; }
 
@@ -964,7 +976,7 @@ html.visor-aberto { overflow: hidden; }
     align-items: center;
     padding: 0.5rem 3rem 2.5rem;
   }
-  .papel-gostos:has(.polaroid-extra) { grid-template-columns: 1fr 260px; column-gap: 2rem; }
+  .papel-gostos:has(.galeria-uma) { grid-template-columns: 1fr 260px; column-gap: 2rem; }
   .papel-gostos .gostos-titulo { margin: 0; }
   .papel-gostos .gostos {
     display: flex;
@@ -974,7 +986,8 @@ html.visor-aberto { overflow: hidden; }
     gap: 0 2.2rem;
   }
   .papel-gostos .gostos li { margin: 0; }
-  .papel-gostos .polaroid-extra { grid-area: 1 / 2 / 3 / 3; width: 250px; margin: 0; }
+  .galeria-uma { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  .galeria:not(.galeria-uma) .polaroid-extra { flex-basis: 230px; }
   .papel-topo { grid-template-columns: 1fr 210px; }
   .selo-recorte { top: -1rem; left: -2.5rem; }
   .dados,
