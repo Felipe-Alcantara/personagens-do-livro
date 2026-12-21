@@ -1,0 +1,30 @@
+{
+  "name": "personagens-do-livro",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Site que apresenta as personagens do livro, a partir dos cards da autora.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node ferramentas/conferir-imagens.mjs && vite build",
+    "preview": "vite preview",
+    "conferir": "node ferramentas/conferir-imagens.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@fontsource/cinzel-decorative": "5.3.1",
+    "@fontsource/damion": "5.3.1",
+    "@fontsource/great-vibes": "5.3.1",
+    "@fontsource/kaushan-script": "5.3.1",
+    "@fontsource/playfair-display": "5.3.1",
+    "@fontsource/short-stack": "5.3.1",
+    "gsap": "3.15.1"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6",
+    "vite": "8.4.5",
+    "vite-imagetools": "12.0.2"
+  }
+}
