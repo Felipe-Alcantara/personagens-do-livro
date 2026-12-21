@@ -56,6 +56,13 @@ export const PERSONAGENS = [
     ],
     imagem: 'morgan-moonron',
     alt: 'Card da Morgan Moonron: colagem em preto, branco e cinza sobre papel pautado, com o nome em letra cursiva entre morcegos, teias e rosas, uma polaroid presa por alfinete, cruz prateada, guitarra, caveiras em pixel, rosa negra, um botton “I love emo” e o desenho de Morgan, de cabelo preto e jaqueta com gola de pelo.',
+    extras: [
+      {
+        imagem: 'morgan-stella',
+        alt: 'Desenho de Morgan e Stella de mãos dadas numa alameda de outono; um emoji cobre o rosto da Stella.',
+        legenda: 'Morgan e Stella',
+      },
+    ],
     figura: 'morgan-figura',
     logo: 'morgan-logo',
     rosto: { x: 54, y: 15, zoom: 2.6 },
@@ -103,6 +110,33 @@ export const PERSONAGENS = [
     ],
     imagem: 'venus-hathaway',
     alt: 'Card da Venus Hathaway: faixa roxa com o nome Emilly dentro de um coração, papel pautado com desenhos de planetas, o nome em letras roxas entre luas, estrelas e constelações, controle de videogame, Saturno, alienígenas, corações em pixel, a foto da galáxia de Andrômeda, o letreiro “Game Over” e o desenho de Venus, de cabelo castanho, óculos, fones de ouvido e camisa xadrez roxa.',
+    extras: [
+      {
+        imagem: 'venus-desenho',
+        alt: 'Desenho da Venus Hathaway de touca preta, óculos, fones no pescoço e moletom xadrez roxo, com um curativo no rosto.',
+        legenda: 'Venus',
+      },
+      {
+        imagem: 'venus-emilly-desenho',
+        alt: 'Desenho da Emilly e da Venus lado a lado, com folhas de outono ao fundo.',
+        legenda: 'Venus e Emilly',
+      },
+      {
+        imagem: 'venus-emilly-danca',
+        alt: 'Desenho da Venus segurando a Emilly num passo de dança, com vestido vermelho.',
+        legenda: 'Venus e Emilly dançando',
+      },
+      {
+        imagem: 'venus-emilly-beijo',
+        alt: 'Desenho da Emilly segurando o rosto da Venus, coberto de marcas de beijo.',
+        legenda: 'Marcas de beijo',
+      },
+      {
+        imagem: 'venus-emilly-sims-1',
+        alt: 'Captura do The Sims 4: Emilly e Venus abraçadas sob a aurora boreal, ao lado de um telescópio.',
+        legenda: 'Venus e Emilly no The Sims 4',
+      },
+    ],
     figura: 'venus-figura',
     logo: 'venus-logo',
     corte: 'topo',
@@ -152,6 +186,13 @@ export const PERSONAGENS = [
     ],
     imagem: 'stella-soleil',
     alt: 'Card da Stella Soleil: faixa amarela com o nome Morgan e corações, recortes de jornal, placas com “Flower Child”, sóis com rosto, girassol, kombi rosa, placa de Woodstock, símbolo da paz colorido, violão pintado, cristais, o nome em letras marrons entre flores e o desenho de Stella, de cabelo castanho comprido, sardas, top marrom e kimono de crochê, fazendo o sinal de paz.',
+    extras: [
+      {
+        imagem: 'morgan-stella',
+        alt: 'Desenho de Morgan e Stella de mãos dadas numa alameda de outono; um emoji cobre o rosto da Stella.',
+        legenda: 'Morgan e Stella',
+      },
+    ],
     figura: 'stella-figura',
     logo: 'stella-logo',
     rosto: { x: 42, y: 14, zoom: 2.6 },
@@ -257,6 +298,13 @@ export const PERSONAGENS = [
     ],
     imagem: 'diana-dangelo',
     alt: 'Card da Diana D’Angelo: faixa vermelha com o nome Alicia dentro de um coração, bilhete escrito “Please don’t use me, I am broken”, borboleta, coração com olho, morcego esqueleto, Kuromi, disco de vinil, sangue escorrendo do alto, olhos, caveira em chamas, rabisco, o nome em letras vermelhas com flores e o desenho de Diana, de cabelo ruivo, olhos verdes, batom preto, colete e gargantilha.',
+    extras: [
+      {
+        imagem: 'diana-card-antigo',
+        alt: 'Primeiro card da Diana D’Angelo, em papel quadriculado bege, com a personagem de corpo inteiro e versões em miniatura dela e da Alicia.',
+        legenda: 'Primeiro card da Diana',
+      },
+    ],
     figura: 'diana-figura',
     logo: 'diana-logo',
     logoNaBorda: true, // o sangue do logotipo escorre da borda da folha
