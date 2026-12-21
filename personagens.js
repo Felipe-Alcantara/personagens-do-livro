@@ -10,11 +10,28 @@
 //      (TEMA_NEUTRO, no fim do arquivo). Pode passar só parte do tema, por
 //      exemplo { cor: "#3a7bd5" }; o resto vem do neutro.
 //
-//  Elementos disponíveis para "elementos" (adesivos na ficha) e "ambiente"
-//  (o que se move no fundo): morcego, caveira, coracao-pixel, rosa, cruz,
-//  teia, lua, estrela, brilho, planeta, alien, controle, sol, flor, girassol,
-//  paz, coracao, laco, beijo, pirulito, coroa, gota, borboleta, olho, vinil,
-//  rabisco. Bandeiras: as chaves de BANDEIRAS, no fim do arquivo.
+//  Recortes do card (opcionais, em imagens/recortes/, PNG com fundo
+//  transparente ou SVG): "figura" é o desenho da personagem, que vira a
+//  protagonista da ficha; "logo" é o nome desenhado. Sem eles, a ficha mostra
+//  o card na polaroid grande e o nome escrito na letra do tema.
+//    corte: lado em que o card corta a figura ('topo' ou 'direita'); o site
+//      encosta esse lado na borda da faixa para o corte não aparecer.
+//    rosto: onde fica o rosto na figura, para a miniatura da capa
+//      (x e y em % da figura; zoom = largura da figura / largura da miniatura).
+//
+//  "elementos" são os adesivos da ficha. Cada um é só o nome, ou
+//  { nome, x, y, l, giro, atras, anim }: x, y e l (largura) em % da faixa,
+//  giro em graus, atras: true põe atrás da figura e anim escolhe o movimento
+//  (balancar, girar, flutuar, bater, bater-asas, acenar, sacolejar, pulsar).
+//  O nome pode ser de um recorte ou de um desenho do site: morcego, caveira,
+//  coracao-pixel, rosa, cruz, teia, lua, estrela, brilho, planeta, alien,
+//  controle, sol, flor, girassol, paz, coracao, laco, beijo, pirulito, coroa,
+//  gota, borboleta, olho, vinil, rabisco. "ambiente" (o que se move no fundo da
+//  página) e "estouro" (o que voa ao tocar na figura) usam os mesmos nomes.
+//  "selo" é um texto ou o nome de um recorte.
+//  Movimento da figura ("gesto"): suave, show, orbita, danca, salto, sangue.
+//  Troca de tema ("troca"): mancha, rasgo, portal, sol, coracao, sangue.
+//  Bandeiras: as chaves de BANDEIRAS, no fim do arquivo.
 // ============================================================================
 
 export const PERSONAGENS = [
@@ -39,7 +56,9 @@ export const PERSONAGENS = [
     ],
     imagem: 'morgan-moonron',
     alt: 'Card da Morgan Moonron: colagem em preto, branco e cinza sobre papel pautado, com o nome em letra cursiva entre morcegos, teias e rosas, uma polaroid presa por alfinete, cruz prateada, guitarra, caveiras em pixel, rosa negra, um botton “I love emo” e o desenho de Morgan, de cabelo preto e jaqueta com gola de pelo.',
-    retrato: { x: 77, y: 40, zoom: 2.6 }, // rosto na miniatura da capa (%, %, aproximação)
+    figura: 'morgan-figura',
+    logo: 'morgan-logo',
+    rosto: { x: 54, y: 15, zoom: 2.6 },
     tema: {
       cor: '#6c6c6c', // faixa lateral do card
       fundo: '#121212', // fundo da página quando a ficha está na tela
@@ -49,10 +68,19 @@ export const PERSONAGENS = [
       destaque: '#6b3fa0', // detalhes e foco do teclado (o roxo da lua do nome)
       nome: '#141414', // cor do nome (o site troca por uma mais legível se faltar contraste)
       fonte: "'Kaushan Script', cursive",
-      elementos: ['caveira', 'morcego', 'cruz', 'rosa', 'teia', 'lua'],
+      elementos: [
+        { nome: 'morgan-guitarra', x: -9, y: 6, l: 66, giro: -6, atras: true, anim: 'balancar' },
+        { nome: 'morgan-anjo', x: 74, y: 1, l: 27, giro: 6, atras: true, anim: 'flutuar' },
+        { nome: 'morgan-cruz', x: 80, y: 60, l: 22, giro: 10, anim: 'balancar' },
+        { nome: 'morcego', x: 2, y: -4, l: 21, giro: -14, atras: true, anim: 'bater' },
+        { nome: 'morcego', x: 86, y: 34, l: 13, giro: 12, atras: true, anim: 'bater' },
+      ],
       ambiente: ['morcego'],
+      estouro: ['morcego', 'rosa', 'caveira'],
+      gesto: 'show',
+      troca: 'rasgo',
       prendedor: 'alfinete', // fita | alfinete | laco
-      selo: 'I ♥ EMO',
+      selo: 'morgan-botton',
     },
   },
   {
@@ -75,7 +103,10 @@ export const PERSONAGENS = [
     ],
     imagem: 'venus-hathaway',
     alt: 'Card da Venus Hathaway: faixa roxa com o nome Emilly dentro de um coração, papel pautado com desenhos de planetas, o nome em letras roxas entre luas, estrelas e constelações, controle de videogame, Saturno, alienígenas, corações em pixel, a foto da galáxia de Andrômeda, o letreiro “Game Over” e o desenho de Venus, de cabelo castanho, óculos, fones de ouvido e camisa xadrez roxa.',
-    retrato: { x: 73, y: 40, zoom: 2.6 },
+    figura: 'venus-figura',
+    logo: 'venus-logo',
+    corte: 'topo',
+    rosto: { x: 43, y: 15, zoom: 2.2 },
     tema: {
       cor: '#940dfd',
       fundo: '#140a24',
@@ -84,12 +115,21 @@ export const PERSONAGENS = [
       tinta: '#1d1430',
       destaque: '#6a2c91',
       nome: '#6a2c91',
-      nomeNoFundo: '#d9b8ff', // opcional: cor do nome grande sobre o fundo da página
       fonte: "'Cinzel Decorative', serif",
-      elementos: ['planeta', 'alien', 'controle', 'estrela', 'coracao-pixel', 'lua'],
+      elementos: [
+        { nome: 'venus-saturno', x: 58, y: 5, l: 50, giro: -4, atras: true, anim: 'flutuar' },
+        { nome: 'venus-galaxia', x: -5, y: 24, l: 27, giro: -9, atras: true, anim: 'balancar' },
+        { nome: 'venus-placa', x: 78, y: 30, l: 25, giro: 9, atras: true, anim: 'balancar' },
+        { nome: 'venus-alien', x: -4, y: 64, l: 23, giro: -4, anim: 'acenar' },
+        { nome: 'venus-controle', x: 72, y: 78, l: 30, giro: -14, anim: 'flutuar' },
+        { nome: 'venus-vidas', x: 62, y: 63, l: 40, giro: -4, anim: 'pulsar' },
+      ],
       ambiente: ['estrela', 'brilho'],
+      estouro: ['estrela', 'coracao-pixel', 'planeta'],
+      gesto: 'orbita',
+      troca: 'portal',
       prendedor: 'fita',
-      selo: 'GAME OVER',
+      selo: 'venus-game-over',
     },
   },
   {
@@ -112,7 +152,9 @@ export const PERSONAGENS = [
     ],
     imagem: 'stella-soleil',
     alt: 'Card da Stella Soleil: faixa amarela com o nome Morgan e corações, recortes de jornal, placas com “Flower Child”, sóis com rosto, girassol, kombi rosa, placa de Woodstock, símbolo da paz colorido, violão pintado, cristais, o nome em letras marrons entre flores e o desenho de Stella, de cabelo castanho comprido, sardas, top marrom e kimono de crochê, fazendo o sinal de paz.',
-    retrato: { x: 70, y: 41, zoom: 2.6 },
+    figura: 'stella-figura',
+    logo: 'stella-logo',
+    rosto: { x: 42, y: 14, zoom: 2.6 },
     tema: {
       cor: '#fffd8c',
       fundo: '#f4c752',
@@ -122,10 +164,20 @@ export const PERSONAGENS = [
       destaque: '#9a4a12',
       nome: '#6b3f1f',
       fonte: "'Damion', cursive",
-      elementos: ['sol', 'girassol', 'paz', 'flor', 'coracao', 'sol'],
-      ambiente: ['flor', 'girassol'],
+      elementos: [
+        { nome: 'stella-sol', x: 5, y: -9, l: 74, giro: 0, atras: true, anim: 'girar' },
+        { nome: 'stella-paz', x: 78, y: -2, l: 23, giro: 10, atras: true, anim: 'balancar' },
+        { nome: 'stella-violao', x: -13, y: 22, l: 46, giro: -68, atras: true, anim: 'balancar' },
+        { nome: 'stella-girassol', x: -7, y: 72, l: 29, giro: 0, anim: 'balancar' },
+        { nome: 'stella-kombi', x: 71, y: 74, l: 33, giro: 4, anim: 'sacolejar' },
+        { nome: 'stella-flor', x: 88, y: 48, l: 11, giro: 12, atras: true, anim: 'girar' },
+      ],
+      ambiente: ['stella-flor', 'girassol'],
+      estouro: ['stella-flor', 'girassol', 'coracao'],
+      gesto: 'danca',
+      troca: 'sol',
       prendedor: 'fita',
-      selo: 'WOODSTOCK',
+      selo: 'stella-placa',
     },
   },
   {
@@ -155,7 +207,10 @@ export const PERSONAGENS = [
         legenda: 'Emilly Goldberg no The Sims 4',
       },
     ],
-    retrato: { x: 77, y: 44, zoom: 2.2 },
+    figura: 'emilly-figura',
+    logo: 'emilly-logo',
+    corte: 'direita',
+    rosto: { x: 40, y: 24, zoom: 2.4 },
     tema: {
       cor: '#ff99c1',
       fundo: '#ffc8dd',
@@ -165,10 +220,19 @@ export const PERSONAGENS = [
       destaque: '#c2185b',
       nome: '#d0457f',
       fonte: "'Great Vibes', cursive",
-      elementos: ['laco', 'coroa', 'beijo', 'pirulito', 'brilho', 'coracao'],
-      ambiente: ['coracao', 'brilho'],
+      elementos: [
+        { nome: 'emilly-beijo', x: 2, y: 5, l: 20, giro: -14, atras: true, anim: 'pulsar' },
+        { nome: 'emilly-pirulito', x: 82, y: 43, l: 19, giro: 14, anim: 'balancar' },
+        { nome: 'emilly-laco', x: -7, y: 72, l: 30, giro: -10, anim: 'balancar' },
+        { nome: 'emilly-dinheiro', x: 68, y: 77, l: 36, giro: 6, anim: 'sacolejar' },
+        { nome: 'emilly-estrela', x: -3, y: 40, l: 14, giro: 14, anim: 'girar' },
+      ],
+      ambiente: ['emilly-coracao', 'brilho'],
+      estouro: ['emilly-coracao', 'emilly-beijo', 'emilly-estrela'],
+      gesto: 'salto',
+      troca: 'coracao',
       prendedor: 'laco',
-      selo: 'SLAY QUEEN',
+      selo: 'emilly-coroa',
     },
   },
   {
@@ -177,6 +241,7 @@ export const PERSONAGENS = [
     coracao: 'Alicia',
     frase: 'Please don’t use me, I am broken',
     fraseIdioma: 'en',
+    fraseImagem: 'diana-bilhete', // o bilhete do próprio card (opcional)
     idade: '17',
     altura: '1,78 m',
     mbti: 'INFP',
@@ -192,7 +257,11 @@ export const PERSONAGENS = [
     ],
     imagem: 'diana-dangelo',
     alt: 'Card da Diana D’Angelo: faixa vermelha com o nome Alicia dentro de um coração, bilhete escrito “Please don’t use me, I am broken”, borboleta, coração com olho, morcego esqueleto, Kuromi, disco de vinil, sangue escorrendo do alto, olhos, caveira em chamas, rabisco, o nome em letras vermelhas com flores e o desenho de Diana, de cabelo ruivo, olhos verdes, batom preto, colete e gargantilha.',
-    retrato: { x: 72, y: 31, zoom: 2.3 },
+    figura: 'diana-figura',
+    logo: 'diana-logo',
+    logoNaBorda: true, // o sangue do logotipo escorre da borda da folha
+    corte: 'topo',
+    rosto: { x: 46, y: 26, zoom: 2.3 },
     tema: {
       cor: '#cf1d2d',
       fundo: '#170709',
@@ -201,10 +270,18 @@ export const PERSONAGENS = [
       tinta: '#1a0d0e',
       destaque: '#a3121f',
       nome: '#a3121f',
-      nomeNoFundo: '#e8414e',
       fonte: "'Playfair Display', serif",
-      elementos: ['borboleta', 'olho', 'vinil', 'morcego', 'rabisco', 'coracao'],
-      ambiente: ['gota', 'borboleta'],
+      elementos: [
+        { nome: 'diana-olho', x: -4, y: 9, l: 32, giro: -8, atras: true, anim: 'pulsar' },
+        { nome: 'diana-rabisco', x: -8, y: 42, l: 36, giro: 0, atras: true, anim: 'girar' },
+        { nome: 'diana-borboleta', x: 76, y: 4, l: 26, giro: 0, anim: 'bater-asas' },
+        { nome: 'diana-caveira', x: 79, y: 60, l: 23, giro: 8, atras: true, anim: 'flutuar' },
+        { nome: 'diana-morcego', x: -8, y: 82, l: 40, giro: -6, anim: 'bater' },
+      ],
+      ambiente: ['gota', 'diana-borboleta'],
+      estouro: ['diana-borboleta', 'coracao', 'olho'],
+      gesto: 'sangue',
+      troca: 'sangue',
       prendedor: 'fita',
       selo: '',
     },
@@ -223,8 +300,11 @@ export const TEMA_NEUTRO = {
   fonte: "'Kaushan Script', cursive",
   elementos: ['coracao-pixel', 'estrela', 'rabisco', 'coracao'],
   ambiente: ['coracao-pixel', 'estrela'],
+  estouro: ['coracao-pixel', 'estrela'],
   prendedor: 'fita',
   selo: '',
+  gesto: 'suave',
+  troca: 'mancha',
 };
 
 // Bandeiras que aparecem nos cards (listras de cima para baixo).

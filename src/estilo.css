@@ -3,7 +3,6 @@
 /* Cores registradas para a página trocar de tema com transição suave. */
 @property --fundo { syntax: '<color>'; inherits: true; initial-value: #e9e6df; }
 @property --fundo-tinta { syntax: '<color>'; inherits: true; initial-value: #1a1a1a; }
-@property --nome-fundo { syntax: '<color>'; inherits: true; initial-value: #1a1a1a; }
 @property --foco-fundo { syntax: '<color>'; inherits: true; initial-value: #1a1a1a; }
 @property --cor { syntax: '<color>'; inherits: true; initial-value: #4a4a4a; }
 @property --cor-tinta { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
@@ -17,12 +16,13 @@
   --fonte-mao: 'Short Stack', 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif;
   --abas-altura: 62px;
   transition:
-    --fundo var(--troca) ease, --fundo-tinta var(--troca) ease, --nome-fundo var(--troca) ease,
+    --fundo var(--troca) ease, --fundo-tinta var(--troca) ease,
     --foco-fundo var(--troca) ease, --cor var(--troca) ease, --cor-tinta var(--troca) ease,
     --papel var(--troca) ease, --pauta var(--troca) ease, --tinta var(--troca) ease, --destaque var(--troca) ease;
   background: var(--fundo);
   color: var(--fundo-tinta);
   scroll-behavior: smooth;
+  overflow-x: clip; /* no body o Safari ainda deixa rolar de lado */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -34,7 +34,6 @@
 body {
   /* cores da página (tema ativo), já resolvidas: valem dentro das fichas também */
   --pg-tinta: var(--fundo-tinta);
-  --pg-nome: var(--nome-fundo);
   --pg-foco: var(--foco-fundo);
   --pg-fundo: var(--fundo);
   margin: 0;
@@ -163,7 +162,7 @@ img { max-width: 100%; }
 .mini-cartao {
   display: block;
   padding: 6px 6px 0;
-  background: #fff;
+  background: linear-gradient(#fff, #f6f4ef);
   border-radius: 3px;
   box-shadow: 0 14px 28px -12px rgb(0 0 0 / 0.6);
   transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -175,10 +174,18 @@ img { max-width: 100%; }
 .mini-foto {
   display: block;
   aspect-ratio: 4 / 5;
-  overflow: hidden;
+  position: relative;
+  /* corta embaixo e dos lados; em cima, deixa o cabelo passar da borda */
+  clip-path: inset(-40% 0 0 0);
   background: var(--cor);
 }
-.mini-foto img {
+.mini-foto.corte-topo { clip-path: inset(0); }
+.mini-foto .mini-figura {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.mini-foto img:not(.mini-figura) {
   display: block;
   width: 100%;
   height: 100%;
@@ -276,8 +283,12 @@ img { max-width: 100%; }
 }
 
 .ficha-topo {
-  margin-bottom: 1.6rem;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  margin-bottom: 1.1rem;
   color: var(--pg-tinta);
 }
 
@@ -291,20 +302,28 @@ img { max-width: 100%; }
 
 .ficha-nome {
   font-size-adjust: 0.44;
-  margin: 0.3em 0 0.25em;
+  margin: 0;
   font-family: var(--fonte);
   font-weight: 400;
   font-size: clamp(2.6rem, 12vw, 5.2rem);
   line-height: 1.12;
-  color: var(--pg-nome);
+  color: var(--nome);
   overflow-wrap: break-word;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 200px;
+  margin: 0 auto;
 }
 
 .coracao {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  margin: 0.25rem 0 0;
+  margin: 0;
   padding: 0.35rem 1rem 0.35rem 0.7rem;
   background: var(--cor);
   color: var(--cor-tinta);
@@ -317,13 +336,53 @@ img { max-width: 100%; }
 .coracao-icone svg { width: 1.15em; height: 1.15em; }
 
 .cartao {
+  /* camadas: atrás (1) < folha do nome (2) < figura (3) < frente (5) < folha dos dados (6) */
+  --rasgo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='14'%3E%3Cpath d='M0 0H420L420 6.3L410 2.8L404 2.5L399 2.5L388 5.0L379 2.5L370 2.5L366 2.5L361 4.3L350 2.5L337 3.0L328 5.6L322 7.9L313 8.2L309 11.4L300 10.3L295 11.0L288 12.5L282 12.5L277 11.9L264 10.9L255 9.5L251 12.5L246 12.3L242 12.5L235 12.5L226 10.7L217 11.0L213 10.4L204 9.8L193 8.5L182 9.7L177 7.2L173 6.7L164 4.9L151 3.7L147 6.9L140 7.0L131 9.3L127 7.6L122 8.1L118 10.7L111 7.5L104 8.9L100 7.3L96 4.8L91 4.6L82 4.1L78 5.9L69 4.5L63 2.5L59 2.8L50 3.1L37 2.5L33 3.2L29 3.7L18 2.5L11 2.5L6 3.4L0 6.3Z'/%3E%3C/svg%3E");
   position: relative;
+  isolation: isolate;
   display: grid;
   max-width: 640px;
   margin: 0 auto;
   border-radius: 22px;
   box-shadow: 0 28px 60px -28px rgb(0 0 0 / 0.65);
 }
+
+/* folha pautada com o nome da personagem, rasgada embaixo */
+.folha-nome {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  padding: 1rem 1rem 2.6rem;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--pauta) calc(2rem - 1px) 2rem),
+    var(--papel);
+  border-radius: 22px 22px 0 0;
+  text-align: center;
+}
+.folha-nome::before,
+.folha-nome::after,
+.papel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  height: 14px;
+  background: var(--papel);
+  -webkit-mask: var(--rasgo) 0 0 / 420px 14px repeat-x;
+  mask: var(--rasgo) 0 0 / 420px 14px repeat-x;
+}
+.folha-nome::before { background: rgb(0 0 0 / 0.25); transform: translateY(5px); }
+.papel::before { top: auto; bottom: calc(100% - 1px); transform: scale(-1); }
+@media (max-width: 959px) { .papel-gostos::before { content: none; } }
+/* quando o card corta o alto da figura, a folha do nome fica na frente do corte */
+.cartao:has(.corte-topo) .folha-nome {
+  z-index: 4;
+  padding-bottom: 1.1rem;
+}
+/* logotipo que começa na borda do card (o sangue escorre dela) */
+.folha-nome.logo-na-borda { padding-top: 0; }
 
 /* faixa colorida do card, com o desenho de corações por cima */
 .faixa {
@@ -334,14 +393,12 @@ img { max-width: 100%; }
   padding: 2.6rem 1.5rem 2.9rem;
   background: var(--cor);
   color: var(--cor-tinta);
-  border-radius: 22px 22px 0 0;
-  isolation: isolate;
 }
+.faixa:has(.palco) { padding: 0; }
 .faixa::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
   border-radius: inherit;
   background: var(--cor-tinta);
   opacity: 0.12;
@@ -356,9 +413,8 @@ img { max-width: 100%; }
   width: min(78vw, 400px);
 }
 .polaroid-extra {
-  width: min(48vw, 220px);
-  justify-self: end;
-  margin: -0.6rem -0.25rem 0 0;
+  width: min(62vw, 260px);
+  margin: calc(var(--linha) * 1.5) auto 0;
 }
 
 .polaroid {
@@ -378,7 +434,7 @@ img { max-width: 100%; }
   transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.4s;
   touch-action: manipulation;
 }
-.polaroid-extra .polaroid { transform: rotate(5deg); }
+.polaroid-extra .polaroid { transform: rotate(-3deg); }
 .polaroid:hover,
 .polaroid:focus-visible {
   transform: rotate(0deg) translateY(-6px) scale(1.025);
@@ -418,20 +474,86 @@ img { max-width: 100%; }
 .prendedor[data-elemento='laco'] { top: -38px; left: 50%; width: 84px; transform: translateX(-50%); }
 .prendedor svg { display: block; width: 100%; height: auto; }
 
+/* ---- a personagem recortada do card ---- */
+.palco {
+  --sobra: 46px; /* pé da figura escondido atrás da folha dos dados */
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  margin: -40px 0 calc(var(--sobra) * -1);
+  clip-path: inset(-300px 0 0 0); /* só passa da faixa por cima */
+  pointer-events: none;
+}
+.palco.corte-topo { margin-top: 0; clip-path: inset(0); }
+.palco.corte-topo .figura-rolagem { margin-top: -30px; }
+.palco.corte-direita .figura-rolagem { width: 109%; margin-left: -6%; }
+.figura-toque {
+  position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform-origin: 50% 100%;
+}
+.figura-entrada,
+.figura-respiro { transform-origin: 50% 100%; }
+.figura,
+.figura-sombra {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.figura { position: relative; }
+.figura-sombra {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0);
+  opacity: 0.24;
+  transform: translate(13px, 9px);
+}
+
+/* pedacinhos que voam ao tocar na figura */
+.estilhaco {
+  position: absolute;
+  z-index: 7;
+  width: 38px;
+  color: var(--cor-tinta);
+  pointer-events: none;
+}
+.estilhaco :is(img, svg) { display: block; width: 100%; height: auto; }
+
+/* dados e card original lado a lado */
+.papel-topo {
+  display: grid;
+  grid-template-columns: 1fr 43%;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: var(--linha);
+}
+.papel-topo .dados { font-size: clamp(1.15rem, 5.3vw, 1.3rem); }
+.polaroid-card,
+.polaroid-extra { line-height: 1.3; }
+.polaroid-card { width: 100%; }
+.polaroid-card .polaroid { padding: 7px 7px 0; transform: rotate(4deg); }
+.polaroid-card .polaroid-legenda::after { content: ' ⤢'; }
+.polaroid-card .prendedor-fita { width: 62px; height: 22px; top: -11px; }
+
 /* folha pautada */
 .papel {
   --linha: 2rem;
   position: relative;
+  z-index: 6;
   padding: var(--linha) 1.25rem calc(var(--linha) * 1.5) 1.5rem;
   background:
     repeating-linear-gradient(to bottom, transparent 0 calc(var(--linha) - 1px), var(--pauta) calc(var(--linha) - 1px) var(--linha)),
     var(--papel);
   background-position: 0 -7px;
   color: var(--tinta);
-  border-radius: 0 0 22px 22px;
   text-align: center;
   line-height: var(--linha);
 }
+.papel:last-child { border-radius: 0 0 22px 22px; }
+.papel:not(:last-child) { padding-bottom: 0; }
+.papel-gostos { padding-top: 0; }
 
 .selo {
   position: absolute;
@@ -448,6 +570,31 @@ img { max-width: 100%; }
   border-radius: 999px;
   box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.5);
   transform: rotate(-7deg);
+}
+
+.selo-recorte {
+  position: absolute;
+  top: -2.9rem;
+  left: 0.5rem;
+  z-index: 2;
+  width: 84px;
+  rotate: -9deg;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.35));
+}
+.selo-recorte img { display: block; width: 100%; height: auto; }
+.selo-recorte[data-elemento='venus-game-over'] {
+  width: 112px;
+  padding: 8px;
+  background: var(--papel);
+  border-radius: 6px;
+}
+.selo-recorte[data-elemento='stella-placa'] { width: 132px; rotate: -3deg; }
+.selo-recorte[data-elemento='emilly-coroa'] {
+  width: 92px;
+  padding: 8px;
+  background: var(--papel);
+  border-radius: 50% 50% 44% 44%;
 }
 
 .bilhete {
@@ -474,6 +621,17 @@ img { max-width: 100%; }
   transform: translateX(-50%) rotate(3deg);
 }
 
+.bilhete-recorte {
+  width: 190px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 0;
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.3));
+}
+.bilhete-recorte img { display: block; width: 100%; height: auto; }
+.bilhete-recorte::before { content: none; }
+
 .dados {
   margin: 0;
   font-size: 1.4rem;
@@ -484,7 +642,7 @@ img { max-width: 100%; }
   gap: 0.4em;
 }
 .dados dt::after { content: ':'; }
-.dados dd { margin: 0; }
+.dados dd { margin: 0; white-space: nowrap; }
 
 .identidade {
   display: flex;
@@ -557,20 +715,26 @@ img { max-width: 100%; }
 }
 .gostos li:hover::before { transform: scaleX(1); }
 
-/* adesivos */
+/* adesivos: recortes do card (posição própria) ou desenhos do site (seis lugares) */
 .adesivo {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   width: var(--tam, 58px);
   pointer-events: none;
   color: var(--destaque);
 }
+.adesivo-corpo { display: block; }
+.adesivo.atras { z-index: 1; }
 .faixa .adesivo { color: var(--cor-tinta); }
-.adesivo svg {
+.faixa .adesivo-solto { color: var(--tinta); }
+.adesivo :is(svg, img) {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.28));
+}
+.adesivo:not(.adesivo-solto) svg {
   filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
     drop-shadow(0 4px 5px rgb(0 0 0 / 0.3));
 }
@@ -741,23 +905,80 @@ html.visor-aberto { overflow: hidden; }
   .elenco { max-width: 980px; width: 100%; margin: 0 auto; }
   .abas ul { justify-content: center; }
   .ficha { display: grid; align-content: center; }
-  .ficha-topo { margin-bottom: 2.25rem; }
+  .ficha-topo { margin-bottom: 2.75rem; }
   .cartao {
-    grid-template-columns: minmax(360px, 5fr) 6fr;
+    grid-template: 'faixa nome' auto 'faixa papel' 1fr 'gostos gostos' auto / minmax(360px, 5fr) 6fr;
     max-width: none;
   }
-  .faixa {
-    align-content: center;
-    padding: 3.5rem 2.5rem;
-    border-radius: 22px 0 0 22px;
+  .folha-nome {
+    grid-area: nome;
+    padding: 1.5rem 2rem 0.5rem;
+    border-radius: 0 22px 0 0;
   }
+  .folha-nome::before,
+  .folha-nome::after,
+  .papel:not(.papel-gostos)::before { content: none; }
+  .logo { max-height: 200px; }
+  .faixa {
+    grid-area: faixa;
+    align-content: center;
+    min-height: 600px;
+    padding: 3.5rem 2.5rem;
+    border-radius: 22px 0 0 0;
+  }
+  .palco,
+  .palco.corte-topo,
+  .palco.corte-direita {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: end;
+    margin: 0;
+    clip-path: inset(-300px 0 0 0);
+  }
+  .palco .figura-rolagem { margin-bottom: -46px; }
+  .palco.corte-direita .figura-rolagem { width: 114%; margin: 0 0 -46px -12%; }
+  /* cortada em cima: a figura ocupa a faixa de ponta a ponta */
+  .palco.corte-topo {
+    align-content: stretch;
+    clip-path: inset(0 round 22px 0 0 0);
+  }
+  .palco.corte-topo .figura-rolagem {
+    display: grid;
+    justify-content: center;
+    width: auto;
+    height: calc(100% + 76px);
+    margin: -30px -20% -46px;
+  }
+  .palco.corte-topo :is(.figura-entrada, .figura-toque, .figura-respiro) { height: 100%; }
+  .palco.corte-topo :is(.figura, .figura-sombra) { width: auto; height: 100%; max-width: none; }
   .polaroid-pos { width: min(100%, 400px); }
   .papel {
-    align-self: stretch;
-    padding: calc(var(--linha) * 2) 3rem var(--linha);
-    border-radius: 0 22px 22px 0;
+    grid-area: papel;
+    padding: var(--linha) 3rem 1.75rem;
   }
-  .dados { font-size: 1.55rem; }
+  .papel:not(:last-child) { padding-bottom: 2rem; }
+  .papel-gostos {
+    grid-area: gostos;
+    display: grid;
+    align-items: center;
+    padding: 0.5rem 3rem 2.5rem;
+  }
+  .papel-gostos:has(.polaroid-extra) { grid-template-columns: 1fr 260px; column-gap: 2rem; }
+  .papel-gostos .gostos-titulo { margin: 0; }
+  .papel-gostos .gostos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    grid-column: 1;
+    gap: 0 2.2rem;
+  }
+  .papel-gostos .gostos li { margin: 0; }
+  .papel-gostos .polaroid-extra { grid-area: 1 / 2 / 3 / 3; width: 250px; margin: 0; }
+  .papel-topo { grid-template-columns: 1fr 210px; }
+  .selo-recorte { top: -1rem; left: -2.5rem; }
+  .dados,
+  .papel-topo .dados { font-size: 1.55rem; }
   .gostos { font-size: 1.3rem; }
   .adesivo-1 { --tam: 78px; }
   .adesivo-2 { --tam: 70px; }
@@ -772,16 +993,36 @@ html.visor-aberto { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .capa-rolar span { animation: quicar 1.6s ease-in-out infinite; }
-  .adesivo svg { animation: balancar 5s ease-in-out infinite alternate; transform-origin: 50% 60%; }
-  .adesivo:nth-of-type(even) svg { animation-duration: 6.5s; animation-delay: -2s; }
-  .adesivo[data-elemento='vinil'] svg { animation: girar 9s linear infinite; }
-  .adesivo[data-elemento='morcego'] svg { animation: bater 0.45s ease-in-out infinite alternate; }
-  .adesivo[data-elemento='borboleta'] svg { animation: bater-asas 0.5s ease-in-out infinite alternate; }
-  .adesivo[data-elemento='olho'] svg { animation: piscar-olho 5s infinite; }
-  .adesivo[data-elemento='estrela'] svg,
-  .adesivo[data-elemento='brilho'] svg { animation: cintilar 2.2s ease-in-out infinite; }
-  .adesivo[data-elemento='coracao'] svg,
-  .adesivo[data-elemento='coracao-pixel'] svg { animation: pulsar 1.4s ease-in-out infinite; }
+  .adesivo > .adesivo-corpo { animation: balancar 5s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+  .adesivo:nth-of-type(even) > .adesivo-corpo { animation-duration: 6.5s; animation-delay: -2s; }
+  .adesivo[data-elemento='vinil'] > .adesivo-corpo { animation: girar 9s linear infinite; }
+  .adesivo[data-elemento='morcego'] > .adesivo-corpo { animation: bater 0.45s ease-in-out infinite alternate; }
+  .adesivo[data-elemento='borboleta'] > .adesivo-corpo { animation: bater-asas 0.5s ease-in-out infinite alternate; }
+  .adesivo[data-elemento='olho'] > .adesivo-corpo { animation: piscar-olho 5s infinite; }
+  .adesivo[data-elemento='estrela'] > .adesivo-corpo,
+  .adesivo[data-elemento='brilho'] > .adesivo-corpo { animation: cintilar 2.2s ease-in-out infinite; }
+  .adesivo[data-elemento='coracao'] > .adesivo-corpo,
+  .adesivo[data-elemento='coracao-pixel'] > .adesivo-corpo { animation: pulsar 1.4s ease-in-out infinite; }
+
+  .adesivo[data-anim] > .adesivo-corpo { animation: balancar 5s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+  .adesivo[data-anim='girar'] > .adesivo-corpo { animation: girar 38s linear infinite; transform-origin: 50% 50%; }
+  .adesivo[data-anim='flutuar'] > .adesivo-corpo { animation: flutuar 4.4s ease-in-out infinite alternate; }
+  .adesivo[data-anim='bater'] > .adesivo-corpo { animation: bater 0.5s ease-in-out infinite alternate; }
+  .adesivo[data-anim='bater-asas'] > .adesivo-corpo { animation: bater-asas-foto 0.7s ease-in-out infinite alternate; }
+  .adesivo[data-anim='acenar'] > .adesivo-corpo { animation: acenar 1.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .adesivo[data-anim='sacolejar'] > .adesivo-corpo { animation: sacolejar 0.9s ease-in-out infinite; transform-origin: 50% 100%; }
+  .adesivo[data-anim='pulsar'] > .adesivo-corpo { animation: pulsar-leve 1.8s ease-in-out infinite; }
+  .adesivo:nth-of-type(3n) > .adesivo-corpo { animation-delay: -1.7s; }
+
+  .figura-respiro { animation: respiro 3.2s ease-in-out infinite alternate; }
+  .gesto-show .figura-respiro { animation: respiro-show 2.4s ease-in-out infinite alternate; }
+  .gesto-orbita .figura-respiro { animation: respiro-orbita 3.8s ease-in-out infinite alternate; }
+  .gesto-danca .figura-respiro { animation: respiro-danca 2.2s ease-in-out infinite alternate; }
+  .gesto-salto .figura-respiro { animation: respiro-salto 1.5s ease-in-out infinite alternate; }
+  .gesto-sangue .figura-respiro { animation: respiro-sangue 4.6s ease-in-out infinite alternate; }
+
+  /* fora da tela, tudo parado */
+  .ficha:not(.ativa) :is(.figura-respiro, .adesivo-corpo) { animation-play-state: paused; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -800,3 +1041,14 @@ html.visor-aberto { overflow: hidden; }
 @keyframes piscar-olho { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
 @keyframes cintilar { 50% { transform: scale(0.72) rotate(18deg); opacity: 0.7; } }
 @keyframes pulsar { 50% { transform: scale(1.14); } }
+@keyframes flutuar { from { transform: translateY(5px) rotate(-2deg); } to { transform: translateY(-9px) rotate(3deg); } }
+@keyframes bater-asas-foto { from { transform: none; } to { transform: scaleX(0.72) skewY(5deg); } }
+@keyframes acenar { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+@keyframes sacolejar { 0%, 100% { transform: none; } 30% { transform: translateY(-3px) rotate(-1.2deg); } 65% { transform: translateY(-1px) rotate(1.4deg); } }
+@keyframes pulsar-leve { 50% { transform: scale(1.07); } }
+@keyframes respiro { to { transform: translateY(-6px); } }
+@keyframes respiro-show { to { transform: scaleY(1.012); } }
+@keyframes respiro-orbita { from { transform: translateY(6px) rotate(-0.6deg); } to { transform: translateY(-10px) rotate(0.7deg); } }
+@keyframes respiro-danca { from { transform: rotate(-1.2deg); } to { transform: rotate(1.3deg); } }
+@keyframes respiro-salto { to { transform: translateY(-7px) scaleX(0.994); } }
+@keyframes respiro-sangue { to { transform: scale(1.014); } }

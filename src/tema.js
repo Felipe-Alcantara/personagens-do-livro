@@ -35,9 +35,7 @@ export function variaveisDoTema(t) {
     '--pauta': t.pauta,
     '--tinta': t.tinta,
     '--destaque': t.destaque,
-    '--nome': t.nome || t.destaque,
-    // nome grande sobre o fundo da página: texto grande pede contraste 3:1
-    '--nome-fundo': primeiraLegivel(t.fundo, 3, t.nomeNoFundo, t.nome, t.destaque) || fundoTinta,
+    '--nome': primeiraLegivel(t.papel, 3, t.nome, t.destaque) || t.tinta,
     // anel de foco do teclado sobre o fundo da página (3:1)
     '--foco-fundo': primeiraLegivel(t.fundo, 3, t.destaque, t.cor) || fundoTinta,
     '--fonte': t.fonte,
